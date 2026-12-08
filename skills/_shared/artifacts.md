@@ -32,7 +32,10 @@ small, current context instead of a pile of old specs.
 never the archive unless the owner points at it. If `areas/` does not exist yet, the project has no
 merged truth yet; carry on.
 
-`<slug>` is a kebab-case name for the change, chosen once and reused by every command. Reworking
+`<slug>` is a kebab-case name for the change, chosen once and reused by every command. `/flow:spec`
+proposes it from the idea when none is given. A later command run without a slug offers the
+changes in flight (folders in `changes/`, archive excluded) as options in its opening question —
+the most recently updated one recommended; none in flight → point to `/flow:spec`. Reworking
 an area later is a **new** change (`changes/<new-slug>/`) that starts from the area's current truth.
 
 ## 2. Write as you go

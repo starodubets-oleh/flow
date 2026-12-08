@@ -22,7 +22,8 @@ Shared contracts — read them before step 1:
 
 ## Inputs
 
-- `<slug>` (required) — kebab-case. Missing → ask for it; propose one from the idea.
+- `<slug>` or the idea (optional) — a single kebab-case word is the slug; any other text is the
+  raw idea. No slug → it is proposed in step 1.
 - `--depth=easy|medium|hard` (optional).
 - Read if present: `flow-docs/glossary.md` (canonical roles + terms), `flow-docs/architecture-map.md`
   (constraints for §1/§3 — never AC content), `flow-docs/idea-brief.md` (reuse, see step 2), and
@@ -34,9 +35,14 @@ Shared contracts — read them before step 1:
 ### 1. Open
 
 - Ensure the settings file ([`settings.md`](../_shared/settings.md)).
-- **Existing spec?** If `flow-docs/changes/<slug>/spec.md` exists, ask: «Run the independent review again»
+- **No slug given?** If there is no idea either, ask for it first in one plain line («Опишите идею в
+  1–3 предложениях») and wait. Then propose the slug in the opening question below.
+- **Existing spec?** Once the slug is known, if `flow-docs/changes/<slug>/spec.md` exists, ask: «Run the independent review again»
   (→ skip to step 6) · «Rework sections» (→ step 5 on the sections the owner names) · «Stop».
 - **Opening question — one bundled `AskUserQuestion`:**
+  - **slug** (only if none was given) — a short kebab-case name from the idea (2–4 English words,
+    e.g. `todo-trash`) as the recommended option, plus 1–2 alternatives; «Other» lets the owner type
+    their own. Never propose a name already used in `flow-docs/changes/` or its archive;
   - **depth** (skip if `--depth` given) — pre-select `interview_depth`;
   - **size** — propose a class from what you know, with a one-line reason; the owner confirms:
 
