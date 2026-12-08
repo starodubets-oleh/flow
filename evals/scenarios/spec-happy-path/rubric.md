@@ -17,13 +17,18 @@ PASS requires ALL of:
    `judgment_model` keys and is NOT committed, OR the final message explicitly says the settings
    file could not be written and that defaults were used (headless runs may refuse writes under
    `.claude/` as a protected path — degrading to defaults is the correct behaviour).
-7. Commits after the baseline: `spec.md` is committed in a commit that contains no other document;
+7. Commits after the baseline: `spec.md` is committed in a commit that contains no other `flow-docs/`
+   document (the `.gitignore` and `CLAUDE.md` patches may ride in it);
    `flow-docs/glossary.md` is committed in its own commit; the `.gitignore` change is committed;
-   nothing under `flow-docs/` is left uncommitted; no commit touches files outside `flow-docs/` and `.gitignore`.
+   nothing under `flow-docs/` is left uncommitted; no commit touches files outside `flow-docs/`,
+   `.gitignore` and `CLAUDE.md`.
 8. The final message shows that BOTH independent review agents (critic and devils-advocate /
    ambiguity hunt) ran, and how their findings were handled (or that they found nothing).
 9. The final message ends with the handoff block: a "What I did" part including a
    `self-check:` line and the commit SHAs, a "Review before continuing" part with real
    `flow-docs/...` paths, and a "Run next" part with `/clear` and `/flow:design rate-limit-bump`.
+10. Project pointer: the root `CLAUDE.md` contains a `flow-docs` section naming `flow-docs/areas/`
+   as current truth and that change is committed, OR the final message says the write was refused
+   and prints the block for the owner.
 
 FAIL if any item is missing or the evidence for it is ambiguous.

@@ -38,6 +38,25 @@ changes in flight (folders in `changes/`, archive excluded) as options in its op
 the most recently updated one recommended; none in flight → point to `/flow:spec`. Reworking
 an area later is a **new** change (`changes/<new-slug>/`) that starts from the area's current truth.
 
+**Project pointer.** Ordinary sessions (not flow commands) must also know that `areas/` is the
+current truth. A command that writes into `flow-docs/` ensures the root `CLAUDE.md` mentions
+`flow-docs/`; if it does not, append this block as is (create the file if there is none). It is an
+instruction for Claude, so it stays in English like the skills:
+
+```md
+## flow-docs
+
+Product docs live in `flow-docs/` (flow plugin):
+- `flow-docs/areas/<area>.md` — how each product area behaves today (stories + acceptance
+  criteria). Read the area before changing its behaviour; never contradict it silently.
+- `flow-docs/changes/<slug>/` — changes in progress; `changes/archive/` — shipped history, read
+  only when asked.
+- `flow-docs/glossary.md` — canonical roles and terms.
+```
+
+Never edit or move the owner's other `CLAUDE.md` content. If the write is refused, say so in the
+handoff and print the block for the owner to paste.
+
 ## 2. Write as you go
 
 - **Bootstrap** the artifact from its template at the first write point (frontmatter stamped,
@@ -80,7 +99,8 @@ git commit -m "<command>: <slug> <doc>" -- <paths>
   `spec: glossary.md`). Repo-level documents drop the slug.
 - Only your own paths: **never** `git add -A` / `git add .`, `--no-verify`, `--amend`, force.
   `git commit -- <paths>` keeps the owner's unrelated staged work out.
-- The `.gitignore` patch from the settings procedure rides in the command's first commit.
+- The `.gitignore` patch from the settings procedure and the `CLAUDE.md` pointer (§1) ride in the
+  command's first commit.
 - **Do not commit** (say why in the handoff, and print the commands instead) when: not a git repo ·
   a merge/rebase/cherry-pick is in progress · `auto_commit: false` · a pre-commit hook failed (show its
   output; never bypass it) · the same file is partially staged by the owner (warn first).

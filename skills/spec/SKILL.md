@@ -57,7 +57,8 @@ Shared contracts — read them before step 1:
   Size scales how much the spec contains (XS: a few stories, N/A lines allowed); depth scales how
   much you ask. Neither weakens the floors.
 - **Bootstrap** `flow-docs/changes/<slug>/spec.md` from [`templates/spec.md`](./templates/spec.md) with
-  frontmatter filled (`size`, `depth`, `updated_at`).
+  frontmatter filled (`size`, `depth`, `updated_at`), and ensure the `CLAUDE.md` project pointer
+  ([`artifacts.md`](../_shared/artifacts.md) §1).
 
 ### 2. Discover
 
@@ -126,7 +127,7 @@ disk; 7 items:
 7. Every §4 role appears in `flow-docs/glossary.md`.
 
 Then commit per [`artifacts.md`](../_shared/artifacts.md) §5: `spec: <slug> spec.md`, and
-`spec: glossary.md` if it changed (the `.gitignore` patch rides in the first commit). Then print the
+`spec: glossary.md` if it changed (the `.gitignore` and `CLAUDE.md` patches ride in the first commit). Then print the
 handoff (§6 of the same file): review `spec.md` (§1 ¶3, §5, §8) and `flow-docs/glossary.md`; next
 command `/flow:design <slug>`.
 
