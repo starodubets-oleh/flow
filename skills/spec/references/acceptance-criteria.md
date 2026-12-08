@@ -26,7 +26,10 @@ Both floors hold at every depth. Depth changes how many ACs you *ask about*, not
 | **domain-invariant** | the action would break a named rule → the system blocks it and names the rule in plain words |
 | **cross-context** | the action depends on state owned elsewhere (another module, team or system) → the system enforces that rule |
 
-Concurrency or edge variants of an AC get a suffix: `AC-03b`.
+**One AC = one observable behaviour.** If a Then needs «; if …» or «also …» to state a second rule
+(a concurrency variant, an edge case, a different actor), that rule is its own AC. Ids run
+`AC-01`, `AC-02`, … in order with no gaps and no letter suffixes (`AC-06b` is wrong); renumber
+after an insert or a drop.
 
 ## Forbidden in §5 (zero tolerance)
 

@@ -1,7 +1,7 @@
 ---
 status: draft            # draft | reviewed
 size: "<XS|S|M|L|XL>"
-areas: [<area>]          # product areas this change touches → flow-docs/areas/<area>.md
+areas: [<area>]          # product areas this change touches (files in flow-docs/areas/)
 depth: "<easy|medium|hard>"
 updated_at: "<YYYY-MM-DD>"
 ---

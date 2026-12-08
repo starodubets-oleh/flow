@@ -113,7 +113,7 @@ disk; 7 items:
 
 1. Frontmatter has `size` ∈ {XS,S,M,L,XL}, non-empty `areas`, `depth`, `updated_at`, `status: reviewed`.
 2. Headings `## 1.` … `## 8.` all present; no `<!-- instruction` comment left; no `<placeholder>` text.
-3. Every `### US-NN` id is referenced by ≥1 `### AC-NN (US-NN)`.
+3. Every `### US-NN` id is referenced by ≥1 `### AC-NN (US-NN)`; AC ids run 01, 02, … with no gaps or suffixes.
 4. Each of the five coverage types appears in an AC heading or an `N/A — <type>:` line.
 5. The forbidden-token scan from `acceptance-criteria.md` prints nothing.
 6. Every `- [ ]` line in §8 has `owner:` and `due:`.
