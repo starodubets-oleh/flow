@@ -1,0 +1,15 @@
+{
+  "name": "flow",
+  "owner": {
+    "name": "Oleh"
+  },
+  "plugins": [
+    {
+      "name": "flow",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Personal spec-driven development flow: spec → design → plan → build → ship.",
+      "category": "workflow"
+    }
+  ]
+}

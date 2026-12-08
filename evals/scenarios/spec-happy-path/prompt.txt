@@ -1,0 +1,9 @@
+/flow:spec rate-limit-bump --depth=easy
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. The raw idea:
+operators need to raise or lower one customer's per-user API rate limit at runtime (a
+configuration change, no redeploy), so support can unblock a busy customer in minutes instead
+of waiting ~3 days for a release. Size signals: 1–2 PRs, under a week, no new module, internal
+only, no breaking changes. For everything you would normally ask, take the sensible default and
+record it in the batch-veto list. Run every step of the command, including the independent
+review agents. Finish by printing the handoff block.
