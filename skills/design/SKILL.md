@@ -40,8 +40,9 @@ Shared contracts — read them before step 1:
   sections» (→ step 4 on the named sections) · «Stop».
 - **Size** comes from the spec's frontmatter — never re-asked.
 - **Opening question — one bundled `AskUserQuestion`:** **depth** (skip if `--depth` given;
-  pre-select `interview_depth`) and **surfaces** — proposed from the repo and the spec per
-  [`references/decisions.md`](./references/decisions.md) §1 (multi-select).
+  pre-select `interview_depth`) and **surfaces** — only those the repo has or the spec asks for, per
+  [`references/decisions.md`](./references/decisions.md) §1 (multi-select). A new surface picked
+  here is a scope change → the fork in §5 of the same file, before anything is drafted.
 - **Bootstrap** `design.md` from [`templates/design.md`](./templates/design.md) with the frontmatter
   filled (`size`, `surfaces`, `depth`, `updated_at`).
 
@@ -114,7 +115,9 @@ and each ADR; next command `/flow:plan <slug>`.
 
 ## Do not
 
-- Re-decide the spec: changing WHAT is built is `/flow:spec <slug>` → «Rework sections».
+- Re-decide the spec: changing WHAT is built is `/flow:spec <slug>` → «Rework sections». Never
+  recommend a capability or surface the spec's stories do not need; a scope change is the fork in
+  [`references/decisions.md`](./references/decisions.md) §5.
 - Invent numbers, limits or conventions — copy them from the spec or the repo, or ask.
 - Write migration files or production code — they are `/flow:plan` tasks for `/flow:build`.
 - Write an ADR for an obvious decision, or skip one when the gate fires.

@@ -5,6 +5,8 @@
 `surfaces:` in the frontmatter names what this change ships as: `backend-service`, `web-frontend`,
 `mobile-app`, `cli`, `worker`, `library`. Infer it from the repo (explorer map, package manifest,
 entry points) and the spec, propose it in the opening question, and write it to the frontmatter.
+**Offer only surfaces the repo already has or the spec explicitly asks for** — never a menu of
+everything that could be built. If the owner names a new one anyway, that is a scope change (§5).
 Later commands read it and never re-derive it. It decides the form of §6 (HTTP operations, CLI
 commands, module exports, events) and which task layers `/flow:plan` may emit. More than one
 surface is always a fork and usually an ADR.
@@ -47,3 +49,20 @@ More than that usually means ADRs are being written for obvious decisions.
 (`0002-keep-deleted-tasks-for-30-days`, not `0002-deletion`). Status is `Accepted` — the owner just
 accepted it. Considered options = the options of the question that produced it. Link it from the §2
 decision line. Write it to disk the moment the fork resolves.
+
+## 5. Scope — the spec's stories are the boundary
+
+The design delivers exactly the spec's stories and ACs. It decides HOW, never WHAT.
+
+- **Never recommend** a capability, screen, endpoint or surface the spec's stories do not need —
+  not even as a «useful extra». A fork whose options differ in scope gets the within-spec option as
+  the recommended one.
+- **Scope change detected** — the owner picks a new surface, or delivering the stories in the chosen
+  form needs capabilities the spec lacks (a UI that must first create items, a login to know who the
+  owner is, a server where there is none), or the design clearly outgrows the spec's `size` → stop
+  and ask one fork:
+  - **«Update the spec first» (Recommended)** — write nothing more; the handoff points to
+    `/flow:spec <slug>` → «Rework sections» (new stories, ACs, size), then `/flow:design` again.
+  - **«Stay within the spec»** — drop the extra surface / capability and continue.
+  - **«Proceed anyway»** — continue, and record in §8 «Decision override: scope beyond spec —
+    <what> — rationale: <owner's reason>» plus a high-severity risk that the spec does not cover it.

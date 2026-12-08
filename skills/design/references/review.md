@@ -20,7 +20,8 @@ Owner corrections not in any file:
 <bullets, or "none">
 F1 for this artifact: a §4–§7 detail contradicting a §2 decision or an ADR; a design element that
 contradicts a spec AC or a current-truth AC without a spec «Changes current behaviour» line.
-F2: blocks, flows or operations beyond what the spec's stories need.
+F2: blocks, flows, operations or surfaces beyond what the spec's stories need, unless §8 has a
+«Decision override: scope beyond spec» line for exactly that.
 F5 floors: every spec §5 AC appears in the §4 AC map; every §4 participant is a §3 block; every §5
 field and index has an origin / query; every §6 operation names a story and ≥1 AC and every §4
 error branch has an error line in §6; every spec §6 number appears verbatim in §7 and every §6.1
