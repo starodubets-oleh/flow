@@ -97,6 +97,7 @@ git commit -m "<command>: <slug> <doc>" -- <paths>
 
 - One commit per document the command created or changed (e.g. `spec: checkout-v2 spec.md`,
   `spec: glossary.md`). Repo-level documents drop the slug.
+  Exception: two files that are one model rendered twice (`tasks.json` + `tasks.md`) share one commit.
 - Only your own paths: **never** `git add -A` / `git add .`, `--no-verify`, `--amend`, force.
   `git commit -- <paths>` keeps the owner's unrelated staged work out.
 - The `.gitignore` patch from the settings procedure and the `CLAUDE.md` pointer (§1) ride in the

@@ -48,7 +48,7 @@ run_scenario() {
   ( cd "$work" && claude -p "$prompt" \
       --plugin-dir "$REPO_ROOT" --add-dir "$REPO_ROOT" \
       --permission-mode acceptEdits --max-turns "$MAX_TURNS" \
-      --allowedTools "Bash(git:*)" \
+      --allowedTools "Bash(git:*)" "Bash(node:*)" \
       --output-format json ${MODEL_ARGS[@]+"${MODEL_ARGS[@]}"} > "$out" ) || run_rc=$?
 
   # --output-format json is an object in some CLI versions, an array of

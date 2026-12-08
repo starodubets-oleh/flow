@@ -18,8 +18,8 @@
 | Команда | Что делает | Статус |
 |---|---|---|
 | `/flow:spec [<slug> \| идея]` | идея → проверенная спека (`spec.md`) | ✅ v0.1 |
-| `/flow:design <slug>` | архитектура, данные, API | план |
-| `/flow:plan <slug>` | задачи и тест-план | план |
+| `/flow:design [<slug>]` | архитектура, потоки, данные, контракт + ADR (`design.md`, `adr/`) | ✅ v0.2 |
+| `/flow:plan [<slug>]` | задачи с зависимостями и тест-план (`tasks.json` + `tasks.md`) | ✅ v0.2 |
 | `/flow:build <slug>` | реализация через TDD | план |
 | `/flow:ship <slug>` | ревью, changelog, PR | план |
 
@@ -47,13 +47,14 @@ claude --plugin-dir ~/Documents/flow
 ```
 .claude-plugin/   plugin.json + marketplace.json
 skills/_shared/   общие правила: dialogue · artifacts · settings · agents
-skills/<cmd>/     SKILL.md (основа, ≤160 строк) + references/ (детали) + templates/ (шаблоны документов)
-agents/           субагенты с чистым контекстом: critic, devils-advocate, researcher, strategist, analyst
+skills/<cmd>/     SKILL.md (основа, ≤160 строк) + references/ (детали) + templates/ (шаблоны документов) + scripts/
+agents/           субагенты с чистым контекстом: critic, devils-advocate, researcher, strategist, analyst, explorer
 scripts/          validate.py — структурный валидатор
 evals/            поведенческие тесты: headless-прогон + LLM-судья (см. evals/README.md)
 ```
 
 Настройки проекта создаются при первом запуске в `.claude/flow.local.md` (в git не попадают).
+`/flow:plan` проверяет граф задач скриптом на Node.js; без Node те же проверки делаются вручную.
 
 ## Документы в вашем проекте
 
@@ -63,7 +64,7 @@ Flow правит код проекта на его обычных местах;
 flow-docs/
   glossary.md, architecture-map.md   общее: термины и карта кода
   areas/<область>.md                 текущая правда: какие истории и AC действуют сейчас
-  changes/<slug>/                    изменение в работе: spec, design, tasks
+  changes/<slug>/                    изменение в работе: spec.md, design.md, adr/, tasks.json + tasks.md
   changes/archive/                   отгруженные изменения — история
 ```
 

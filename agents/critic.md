@@ -1,7 +1,7 @@
 ---
 name: critic
 description: >
-  Clean-context coherence critic for flow artifacts (spec, later design). Use after a
+  Clean-context coherence critic for flow artifacts (spec, design). Use after a
   section-by-section validation pass to find cross-section drift, silent edits, broken structural
   floors and implementation leaks that the per-section walk could not see. Read-only; reads the
   artifact and its upstream files from disk itself; returns cited findings only. Judges coherence,

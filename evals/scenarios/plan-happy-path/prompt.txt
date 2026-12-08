@@ -1,0 +1,6 @@
+/flow:plan todo-trash --depth=easy
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. The spec and the
+design are reviewed and are the source of truth. For everything you would normally ask, take the
+sensible default and record it in the batch-veto list. Run every step of the command, including
+the checker script. Finish by printing the handoff block.

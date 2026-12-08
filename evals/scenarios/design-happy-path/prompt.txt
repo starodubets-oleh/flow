@@ -1,0 +1,7 @@
+/flow:design todo-trash --depth=easy
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. The spec is
+reviewed and is the source of truth. For everything you would normally ask, take the sensible
+default (follow the repo's conventions) and record it in the batch-veto list. Run every step of
+the command, including the code-base map and the independent critic. Finish by printing the
+handoff block.

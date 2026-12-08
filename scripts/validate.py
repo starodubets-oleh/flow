@@ -135,6 +135,8 @@ docs = md_files("skills", "agents")
 link_re = re.compile(r"\]\(([^)\s]+)\)")
 probs, linked = [], set()
 for f in docs + ([ROOT / "README.md"] if (ROOT / "README.md").is_file() else []):
+    if "templates" in f.parts:  # links in templates resolve in the rendered artifact, not here
+        continue
     in_fence = False
     for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
         if line.lstrip().startswith("```"):
