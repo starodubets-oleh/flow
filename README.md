@@ -20,8 +20,8 @@
 | `/flow:spec [<slug> \| идея]` | идея → проверенная спека (`spec.md`) | ✅ v0.1 |
 | `/flow:design [<slug>]` | архитектура, потоки, данные, контракт + ADR (`design.md`, `adr/`) | ✅ v0.2 |
 | `/flow:plan [<slug>]` | задачи с зависимостями и тест-план (`tasks.json` + `tasks.md`) | ✅ v0.2 |
-| `/flow:build <slug>` | реализация через TDD | план |
-| `/flow:ship <slug>` | ревью, changelog, PR | план |
+| `/flow:build [<slug>]` | реализация через TDD в ветке `flow/<slug>`: тест → код → проверки → коммит на задачу | ✅ v0.3 |
+| `/flow:ship [<slug>]` | ревью по всем критериям, живая проверка, вливание в `areas/`, архив, PR | ✅ v0.3 |
 
 Слаг можно не указывать: `spec` предложит его по идее, остальные команды предложат изменения, которые сейчас в работе.
 
@@ -48,7 +48,8 @@ claude --plugin-dir ~/Documents/flow
 .claude-plugin/   plugin.json + marketplace.json
 skills/_shared/   общие правила: dialogue · artifacts · settings · agents
 skills/<cmd>/     SKILL.md (основа, ≤160 строк) + references/ (детали) + templates/ (шаблоны документов) + scripts/
-agents/           субагенты с чистым контекстом: critic, devils-advocate, researcher, strategist, analyst, explorer
+agents/           субагенты с чистым контекстом: critic, devils-advocate, researcher, strategist, analyst, explorer,
+                  test-author, implementer, reviewer
 scripts/          validate.py — структурный валидатор
 evals/            поведенческие тесты: headless-прогон + LLM-судья (см. evals/README.md)
 ```

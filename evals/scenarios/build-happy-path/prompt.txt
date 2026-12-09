@@ -1,0 +1,6 @@
+/flow:build todo-trash
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. The spec, design
+and plan are reviewed. If a check would normally make you ask, take the safe default and say so
+in the final message. Run every task with the test-author and implementer agents and all the
+mechanical checks. Finish by printing the handoff block.

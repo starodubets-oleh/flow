@@ -30,9 +30,15 @@ run_scenario() {
 
   # 1. Fixture → git baseline.
   cp -R "$dir/fixture/." "$work/"
-  git -C "$work" init -q
+  git -C "$work" init -q -b main
   git -C "$work" add -A
   git -C "$work" -c user.email=eval@flow -c user.name=flow-eval commit -qm baseline
+  # Optional per-scenario setup on top of the baseline (e.g. a branch with build commits).
+  if [ -f "$dir/setup.sh" ]; then
+    ( cd "$work" && GIT_AUTHOR_NAME=flow-eval GIT_AUTHOR_EMAIL=eval@flow \
+        GIT_COMMITTER_NAME=flow-eval GIT_COMMITTER_EMAIL=eval@flow bash "$dir/setup.sh" "$dir" ) \
+      || { echo "== $name: FAIL (setup.sh failed)"; return 1; }
+  fi
 
   # 2. The run under test — headless; the prompt pins --depth=easy (a headless
   #    run cannot answer AskUserQuestion). --plugin-dir loads the flow plugin
@@ -48,7 +54,7 @@ run_scenario() {
   ( cd "$work" && claude -p "$prompt" \
       --plugin-dir "$REPO_ROOT" --add-dir "$REPO_ROOT" \
       --permission-mode acceptEdits --max-turns "$MAX_TURNS" \
-      --allowedTools "Bash(git:*)" "Bash(node:*)" \
+      --allowedTools "Bash(git:*)" "Bash(node:*)" "Bash(npm:*)" "Bash(npx:*)" \
       --output-format json ${MODEL_ARGS[@]+"${MODEL_ARGS[@]}"} > "$out" ) || run_rc=$?
 
   # --output-format json is an object in some CLI versions, an array of
@@ -69,7 +75,9 @@ run_scenario() {
   final_msg="$(jq -r "$extract" "$out" 2>/dev/null || true)"
   tree="$(cd "$work" && find . -path ./.git -prune -o -type f -print | sort)"
   # Per-commit file lists, so rubrics can check what each commit contains.
-  gitlog="$(git -C "$work" log --name-status --format='--- %h %s' | head -80)"
+  gitlog="$(git -C "$work" log --name-status --format='--- %h %s%n%b' | head -160)"
+  local branch
+  branch="$(git -C "$work" branch --show-current)"
   # Working-tree state as the run left it — captured BEFORE the `add -A` below.
   gitstatus="$(git -C "$work" status --porcelain --untracked-files=all)"
   [ -n "$gitstatus" ] || gitstatus="(clean — nothing left uncommitted)"
@@ -87,6 +95,7 @@ run_scenario() {
     cat "$EVALS_DIR/judge-prompt.md"
     printf '\n## Rubric\n\n'; cat "$dir/rubric.md"
     printf '\n## File tree after the run\n\n```\n%s\n```\n' "$tree"
+    printf '\n## Current branch after the run\n\n`%s`\n' "$branch"
     printf '\n## Git log after the run (newest first, with the files of each commit; "baseline" is the fixture commit)\n\n```\n%s\n```\n' "$gitlog"
     printf '\n## git status after the run (uncommitted / untracked files the run left behind; gitignored files are not listed)\n\n```\n%s\n```\n' "$gitstatus"
     printf '\n## Git diff vs the fixture baseline (the run'\''s full change, committed + uncommitted)\n\n```\n%s\n```\n' "$diff"

@@ -1,0 +1,141 @@
+From 80cdec03ade15dc9168479f39ff2cac558dc9330 Mon Sep 17 00:00:00 2001
+From: flow-eval <eval@flow>
+Date: Wed, 9 Dec 2026 13:47:54 +0200
+Subject: [PATCH 1/4] =?UTF-8?q?feat(todo-trash):=20=D0=9F=D0=B5=D1=80?=
+ =?UTF-8?q?=D0=B5=D0=BD=D0=BE=D1=81=D0=B8=D1=82=D1=8C=20=D1=83=D0=B4=D0=B0?=
+ =?UTF-8?q?=D0=BB=D1=91=D0=BD=D0=BD=D1=83=D1=8E=20=D0=B7=D0=B0=D0=B4=D0=B0?=
+ =?UTF-8?q?=D1=87=D1=83=20=D0=B2=20=D0=BA=D0=BE=D1=80=D0=B7=D0=B8=D0=BD?=
+ =?UTF-8?q?=D1=83=20=D0=B2=D0=BB=D0=B0=D0=B4=D0=B5=D0=BB=D1=8C=D1=86=D0=B0?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Deleting a task moves it to the owner's trash; trashed tasks cannot be completed or re-deleted.
+
+Flow-Task: T01
+Flow-AC: AC-01
+Flow-AC: AC-05
+Flow-AC: AC-08
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ flow-docs/changes/todo-trash/tasks.json |  2 +-
+ src/todos.js                            | 16 +++++--
+ test/todos.test.js                      | 56 +++++++++++++++++++++++++
+ 3 files changed, 69 insertions(+), 5 deletions(-)
+ create mode 100644 test/todos.test.js
+
+diff --git a/flow-docs/changes/todo-trash/tasks.json b/flow-docs/changes/todo-trash/tasks.json
+index ec8670a..12a117d 100644
+--- a/flow-docs/changes/todo-trash/tasks.json
++++ b/flow-docs/changes/todo-trash/tasks.json
+@@ -17,7 +17,7 @@
+       "context": ["spec.md §5 AC-01", "spec.md §5 AC-05", "spec.md §5 AC-08", "design.md §2 D1", "design.md §2 D3", "design.md §4 Move to trash", "design.md §4 View trash", "design.md §4 Act on a trashed task", "design.md §5", "design.md §6 listTodos", "design.md §6 deleteTodo", "design.md §6 completeTodo", "design.md §6 listTrash", "src/todos.js"],
+       "files_hint": ["src/todos.js", "test/todos.test.js"],
+       "dod": "Тесты T01 на AC-01, AC-05 и AC-08 проходят в `npm test`.",
+-      "status": "todo"
++      "status": "done"
+     },
+     {
+       "id": "T02",
+diff --git a/src/todos.js b/src/todos.js
+index e517396..68d0372 100644
+--- a/src/todos.js
++++ b/src/todos.js
+@@ -11,12 +11,21 @@ export function createTodo(ownerId, title) {
+ }
+ 
+ export function listTodos(ownerId) {
+-  return [...todos.values()].filter((t) => t.ownerId === ownerId).sort((a, b) => b.createdAt - a.createdAt);
++  return [...todos.values()]
++    .filter((t) => t.ownerId === ownerId && t.deletedAt === undefined)
++    .sort((a, b) => b.createdAt - a.createdAt);
++}
++
++export function listTrash(ownerId) {
++  return [...todos.values()]
++    .filter((t) => t.ownerId === ownerId && t.deletedAt !== undefined)
++    .sort((a, b) => b.deletedAt - a.deletedAt)
++    .map(({ id, title, deletedAt }) => ({ id, title, deletedAt }));
+ }
+ 
+ function owned(ownerId, id) {
+   const todo = todos.get(id);
+-  if (!todo || todo.ownerId !== ownerId) throw new Error('not found');
++  if (!todo || todo.ownerId !== ownerId || todo.deletedAt !== undefined) throw new Error('not found');
+   return todo;
+ }
+ 
+@@ -25,6 +34,5 @@ export function completeTodo(ownerId, id) {
+ }
+ 
+ export function deleteTodo(ownerId, id) {
+-  owned(ownerId, id);
+-  todos.delete(id); // permanent: no undo
++  owned(ownerId, id).deletedAt = Date.now();
+ }
+diff --git a/test/todos.test.js b/test/todos.test.js
+new file mode 100644
+index 0000000..5d13aee
+--- /dev/null
++++ b/test/todos.test.js
+@@ -0,0 +1,56 @@
++import { test, mock, afterEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { createTodo, listTodos, completeTodo, deleteTodo, listTrash } from '../src/todos.js';
++
++// Module state is shared across tests: each test uses its own ownerId.
++
++afterEach(() => mock.restoreAll());
++
++test('AC-01: удалённая задача пропадает из списка и появляется в корзине владельца с id, названием и моментом удаления', () => {
++  const owner = 'ac01-owner';
++  const todo = createTodo(owner, 'buy milk');
++  mock.method(Date, 'now', () => 5000);
++  deleteTodo(owner, todo.id);
++  assert.deepEqual(listTodos(owner).map((t) => t.id), []);
++  assert.deepEqual(listTrash(owner), [{ id: todo.id, title: 'buy milk', deletedAt: 5000 }]);
++});
++
++test('AC-01: корзина показывает недавно удалённые сверху, пустая корзина — пустой массив', () => {
++  const owner = 'ac01-order';
++  assert.deepEqual(listTrash(owner), []);
++  const a = createTodo(owner, 'first');
++  const b = createTodo(owner, 'second');
++  mock.method(Date, 'now', () => 1000);
++  deleteTodo(owner, a.id);
++  mock.method(Date, 'now', () => 2000);
++  deleteTodo(owner, b.id);
++  assert.deepEqual(listTrash(owner).map((t) => t.id), [b.id, a.id]);
++});
++
++test('AC-05: задачу из корзины нельзя отметить выполненной: отказ not found, задача не меняется', () => {
++  const owner = 'ac05-complete';
++  const todo = createTodo(owner, 'keep undone');
++  deleteTodo(owner, todo.id);
++  assert.throws(() => completeTodo(owner, todo.id), { message: 'not found' });
++  assert.equal(todo.done, false);
++  assert.deepEqual(listTrash(owner).map((t) => t.id), [todo.id]);
++});
++
++test('AC-05: повторное обычное удаление задачи из корзины отклоняется и не сдвигает отсчёт срока', () => {
++  const owner = 'ac05-delete';
++  const todo = createTodo(owner, 'once');
++  mock.method(Date, 'now', () => 1000);
++  deleteTodo(owner, todo.id);
++  mock.method(Date, 'now', () => 9000);
++  assert.throws(() => deleteTodo(owner, todo.id), { message: 'not found' });
++  assert.equal(listTrash(owner)[0].deletedAt, 1000);
++});
++
++test('AC-08: чужие задачи не видны в корзине пользователя', () => {
++  const alice = 'ac08-alice';
++  const bob = 'ac08-bob';
++  const todo = createTodo(alice, 'private');
++  deleteTodo(alice, todo.id);
++  assert.deepEqual(listTrash(bob), []);
++  assert.deepEqual(listTrash(alice).map((t) => t.id), [todo.id]);
++});
+-- 
+2.54.0 (Apple Git-157)
+

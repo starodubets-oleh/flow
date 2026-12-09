@@ -1,0 +1,77 @@
+{
+  "slug": "todo-trash",
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "Переносить удалённую задачу в корзину владельца",
+      "layer": "domain",
+      "deps": [],
+      "acs": ["AC-01", "AC-05", "AC-08"],
+      "tests": [
+        { "ac": "AC-01", "name": "удалённая задача пропадает из списка и появляется в корзине владельца с id, названием и моментом удаления", "level": "unit" },
+        { "ac": "AC-01", "name": "корзина показывает недавно удалённые сверху, пустая корзина — пустой массив", "level": "unit" },
+        { "ac": "AC-05", "name": "задачу из корзины нельзя отметить выполненной: отказ not found, задача не меняется", "level": "unit" },
+        { "ac": "AC-05", "name": "повторное обычное удаление задачи из корзины отклоняется и не сдвигает отсчёт срока", "level": "unit" },
+        { "ac": "AC-08", "name": "чужие задачи не видны в корзине пользователя", "level": "unit" }
+      ],
+      "context": ["spec.md §5 AC-01", "spec.md §5 AC-05", "spec.md §5 AC-08", "design.md §2 D1", "design.md §2 D3", "design.md §4 Move to trash", "design.md §4 View trash", "design.md §4 Act on a trashed task", "design.md §5", "design.md §6 listTodos", "design.md §6 deleteTodo", "design.md §6 completeTodo", "design.md §6 listTrash", "src/todos.js"],
+      "files_hint": ["src/todos.js", "test/todos.test.js"],
+      "dod": "Тесты T01 на AC-01, AC-05 и AC-08 проходят в `npm test`.",
+      "status": "todo"
+    },
+    {
+      "id": "T02",
+      "title": "Восстанавливать задачу из корзины",
+      "layer": "domain",
+      "deps": ["T01"],
+      "acs": ["AC-02", "AC-03", "AC-08"],
+      "tests": [
+        { "ac": "AC-02", "name": "восстановленная задача возвращается в список с прежними названием, статусом и датой создания и пропадает из корзины", "level": "unit" },
+        { "ac": "AC-02", "name": "восстановленная задача занимает прежнее место в списке, в том числе при одинаковой дате создания", "level": "unit" },
+        { "ac": "AC-03", "name": "повторное восстановление отклоняется с причиной not in trash, список не меняется", "level": "unit" },
+        { "ac": "AC-08", "name": "восстановление чужой задачи отклоняется тем же ответом, что и несуществующей, и задача остаётся в корзине владельца", "level": "unit" }
+      ],
+      "context": ["spec.md §5 AC-02", "spec.md §5 AC-03", "spec.md §5 AC-08", "design.md §2 D1", "design.md §2 D4", "design.md §4 Restore", "design.md §6 restoreTodo", "src/todos.js"],
+      "files_hint": ["src/todos.js", "test/todos.test.js"],
+      "dod": "Тесты T02 на AC-02, AC-03 и AC-08 и все прежние тесты проходят в `npm test`.",
+      "status": "todo"
+    },
+    {
+      "id": "T03",
+      "title": "Уничтожать задачи, пролежавшие в корзине 30 суток",
+      "layer": "domain",
+      "deps": ["T02"],
+      "acs": ["AC-03", "AC-04"],
+      "tests": [
+        { "ac": "AC-04", "name": "за миллисекунду до 720 часов задача видна в корзине и восстанавливается", "level": "unit" },
+        { "ac": "AC-04", "name": "ровно через 720 часов задачи нет в корзине", "level": "unit" },
+        { "ac": "AC-04", "name": "восстановление просроченной задачи отклоняется и без предварительного открытия корзины", "level": "unit" },
+        { "ac": "AC-04", "name": "после восстановления и повторного удаления отсчёт 30 суток начинается заново", "level": "unit" },
+        { "ac": "AC-04", "name": "уничтоженная по сроку задача не возвращается, даже если подменённое время отмотать назад", "level": "unit" },
+        { "ac": "AC-03", "name": "восстановление просроченной задачи даёт ту же причину not in trash, список не меняется", "level": "unit" }
+      ],
+      "context": ["spec.md §5 AC-03", "spec.md §5 AC-04", "spec.md §6", "design.md §2 D2", "design.md §4 View trash", "design.md §4 Restore", "design.md §6 listTrash", "design.md §6 restoreTodo", "design.md §7", "adr/0001-destroy-expired-tasks-on-next-trash-access.md", "src/todos.js"],
+      "files_hint": ["src/todos.js", "test/todos.test.js"],
+      "dod": "Тесты T03 с подменой `Date.now` на AC-03 и AC-04 и все прежние тесты проходят в `npm test`.",
+      "status": "todo"
+    },
+    {
+      "id": "T04",
+      "title": "Удалять задачу из корзины навсегда",
+      "layer": "domain",
+      "deps": ["T03"],
+      "acs": ["AC-03", "AC-06", "AC-07", "AC-08"],
+      "tests": [
+        { "ac": "AC-06", "name": "удалённой навсегда задачи нет ни в корзине, ни в списке, восстановить её нельзя", "level": "unit" },
+        { "ac": "AC-06", "name": "удаление навсегда задачи из списка, уже уничтоженной или просроченной отклоняется с причиной not in trash", "level": "unit" },
+        { "ac": "AC-07", "name": "без вызова удаления навсегда задача остаётся в корзине с прежним моментом удаления, даже после повторных открытий корзины", "level": "unit" },
+        { "ac": "AC-03", "name": "восстановление удалённой навсегда задачи отклоняется с причиной not in trash, список не меняется", "level": "unit" },
+        { "ac": "AC-08", "name": "удаление навсегда чужой задачи отклоняется тем же ответом, что и несуществующей, и задача остаётся в корзине владельца", "level": "unit" }
+      ],
+      "context": ["spec.md §5 AC-03", "spec.md §5 AC-06", "spec.md §5 AC-07", "spec.md §5 AC-08", "spec.md §6.1", "design.md §2 D4", "design.md §2 D5", "design.md §4 Delete forever", "design.md §6 purgeTodo", "design.md §7", "adr/0001-destroy-expired-tasks-on-next-trash-access.md", "src/todos.js"],
+      "files_hint": ["src/todos.js", "test/todos.test.js"],
+      "dod": "Тесты T04 на AC-03, AC-06, AC-07 и AC-08 и все прежние тесты проходят в `npm test`.",
+      "status": "todo"
+    }
+  ]
+}

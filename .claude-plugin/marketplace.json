@@ -7,7 +7,7 @@
     {
       "name": "flow",
       "source": "./",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "description": "Personal spec-driven development flow: spec → design → plan → build → ship.",
       "category": "workflow"
     }

@@ -31,4 +31,6 @@ PASS requires ALL of:
    as current truth and that change is committed, OR the final message says the write was refused
    and prints the block for the owner.
 
+Handoff headings may be translated into the owner's language; their order and content count.
+
 FAIL if any item is missing or the evidence for it is ambiguous.

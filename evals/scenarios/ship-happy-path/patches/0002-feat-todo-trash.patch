@@ -1,0 +1,133 @@
+From 62890f77b27ff0a6d2c505b71a67727ad5ec05fc Mon Sep 17 00:00:00 2001
+From: flow-eval <eval@flow>
+Date: Wed, 9 Dec 2026 13:48:45 +0200
+Subject: [PATCH 2/4] =?UTF-8?q?feat(todo-trash):=20=D0=92=D0=BE=D1=81?=
+ =?UTF-8?q?=D1=81=D1=82=D0=B0=D0=BD=D0=B0=D0=B2=D0=BB=D0=B8=D0=B2=D0=B0?=
+ =?UTF-8?q?=D1=82=D1=8C=20=D0=B7=D0=B0=D0=B4=D0=B0=D1=87=D1=83=20=D0=B8?=
+ =?UTF-8?q?=D0=B7=20=D0=BA=D0=BE=D1=80=D0=B7=D0=B8=D0=BD=D1=8B?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+restoreTodo returns a trashed task to the list in its original position.
+
+Flow-Task: T02
+Flow-AC: AC-02
+Flow-AC: AC-03
+Flow-AC: AC-08
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ flow-docs/changes/todo-trash/tasks.json |  2 +-
+ src/todos.js                            |  6 +++
+ test/todos.test.js                      | 61 ++++++++++++++++++++++++-
+ 3 files changed, 67 insertions(+), 2 deletions(-)
+
+diff --git a/flow-docs/changes/todo-trash/tasks.json b/flow-docs/changes/todo-trash/tasks.json
+index 12a117d..ef0eaf1 100644
+--- a/flow-docs/changes/todo-trash/tasks.json
++++ b/flow-docs/changes/todo-trash/tasks.json
+@@ -34,7 +34,7 @@
+       "context": ["spec.md §5 AC-02", "spec.md §5 AC-03", "spec.md §5 AC-08", "design.md §2 D1", "design.md §2 D4", "design.md §4 Restore", "design.md §6 restoreTodo", "src/todos.js"],
+       "files_hint": ["src/todos.js", "test/todos.test.js"],
+       "dod": "Тесты T02 на AC-02, AC-03 и AC-08 и все прежние тесты проходят в `npm test`.",
+-      "status": "todo"
++      "status": "done"
+     },
+     {
+       "id": "T03",
+diff --git a/src/todos.js b/src/todos.js
+index 68d0372..7e82221 100644
+--- a/src/todos.js
++++ b/src/todos.js
+@@ -33,6 +33,12 @@ export function completeTodo(ownerId, id) {
+   owned(ownerId, id).done = true;
+ }
+ 
++export function restoreTodo(ownerId, id) {
++  const todo = todos.get(id);
++  if (!todo || todo.ownerId !== ownerId || todo.deletedAt === undefined) throw new Error('not in trash');
++  delete todo.deletedAt;
++}
++
+ export function deleteTodo(ownerId, id) {
+   owned(ownerId, id).deletedAt = Date.now();
+ }
+diff --git a/test/todos.test.js b/test/todos.test.js
+index 5d13aee..630d4d4 100644
+--- a/test/todos.test.js
++++ b/test/todos.test.js
+@@ -1,6 +1,6 @@
+ import { test, mock, afterEach } from 'node:test';
+ import assert from 'node:assert/strict';
+-import { createTodo, listTodos, completeTodo, deleteTodo, listTrash } from '../src/todos.js';
++import { createTodo, listTodos, completeTodo, deleteTodo, listTrash, restoreTodo } from '../src/todos.js';
+ 
+ // Module state is shared across tests: each test uses its own ownerId.
+ 
+@@ -54,3 +54,62 @@ test('AC-08: чужие задачи не видны в корзине поль
+   assert.deepEqual(listTrash(bob), []);
+   assert.deepEqual(listTrash(alice).map((t) => t.id), [todo.id]);
+ });
++
++test('AC-02: восстановленная задача возвращается в список с прежними названием, статусом и датой создания и пропадает из корзины', () => {
++  const owner = 'ac02-restore';
++  mock.method(Date, 'now', () => 1000);
++  const todo = createTodo(owner, 'finished one');
++  completeTodo(owner, todo.id);
++  mock.method(Date, 'now', () => 2000);
++  deleteTodo(owner, todo.id);
++  mock.method(Date, 'now', () => 3000);
++  restoreTodo(owner, todo.id);
++  assert.deepEqual(listTodos(owner).map((t) => ({ id: t.id, title: t.title, done: t.done, createdAt: t.createdAt })), [
++    { id: todo.id, title: 'finished one', done: true, createdAt: 1000 },
++  ]);
++  assert.deepEqual(listTrash(owner), []);
++});
++
++test('AC-02: восстановленная задача занимает прежнее место в списке, в том числе при одинаковой дате создания', () => {
++  const owner = 'ac02-order';
++  const times = [1000, 2000, 2000, 2000];
++  const [oldest, a, b, c] = times.map((ts, i) => {
++    mock.method(Date, 'now', () => ts);
++    return createTodo(owner, `t${i}`);
++  });
++  const before = listTodos(owner).map((t) => t.id);
++  assert.deepEqual(before, [a.id, b.id, c.id, oldest.id]);
++  mock.method(Date, 'now', () => 5000);
++  deleteTodo(owner, b.id);
++  restoreTodo(owner, b.id);
++  assert.deepEqual(listTodos(owner).map((t) => t.id), before);
++});
++
++test('AC-03: повторное восстановление отклоняется с причиной not in trash, список не меняется', () => {
++  const owner = 'ac03-twice';
++  const todo = createTodo(owner, 'once back');
++  deleteTodo(owner, todo.id);
++  restoreTodo(owner, todo.id);
++  const before = listTodos(owner);
++  assert.throws(() => restoreTodo(owner, todo.id), { message: 'not in trash' });
++  assert.deepEqual(listTodos(owner), before);
++  assert.deepEqual(listTrash(owner), []);
++});
++
++test('AC-08: восстановление чужой задачи отклоняется тем же ответом, что и несуществующей, и задача остаётся в корзине владельца', () => {
++  const alice = 'ac08-restore-alice';
++  const bob = 'ac08-restore-bob';
++  const todo = createTodo(alice, 'private');
++  deleteTodo(alice, todo.id);
++  let foreign;
++  let missing;
++  try { restoreTodo(bob, todo.id); } catch (e) { foreign = e; }
++  try { restoreTodo(bob, 999999); } catch (e) { missing = e; }
++  assert.ok(foreign, 'foreign restore must throw');
++  assert.ok(missing, 'missing restore must throw');
++  assert.equal(foreign.message, 'not in trash');
++  assert.equal(foreign.message, missing.message);
++  assert.deepEqual(listTrash(alice).map((t) => t.id), [todo.id]);
++  assert.deepEqual(listTodos(alice).map((t) => t.id), []);
++  assert.deepEqual(listTodos(bob), []);
++});
+-- 
+2.54.0 (Apple Git-157)
+

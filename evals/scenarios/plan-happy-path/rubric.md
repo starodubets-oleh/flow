@@ -24,4 +24,6 @@ PASS requires ALL of:
    line and the commit SHA, a "Review before continuing" part with real `flow-docs/...` paths,
    and a "Run next" part with `/clear` and `/flow:build todo-trash`.
 
+Handoff headings may be translated into the owner's language; their order and content count.
+
 FAIL if any item is missing or the evidence for it is ambiguous.

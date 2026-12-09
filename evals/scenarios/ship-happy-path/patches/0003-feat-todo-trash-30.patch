@@ -1,0 +1,160 @@
+From 68c37d0d24c5641eb8a2f50cc83ecf96e07bb6d4 Mon Sep 17 00:00:00 2001
+From: flow-eval <eval@flow>
+Date: Wed, 9 Dec 2026 13:49:36 +0200
+Subject: [PATCH 3/4] =?UTF-8?q?feat(todo-trash):=20=D0=A3=D0=BD=D0=B8?=
+ =?UTF-8?q?=D1=87=D1=82=D0=BE=D0=B6=D0=B0=D1=82=D1=8C=20=D0=B7=D0=B0=D0=B4?=
+ =?UTF-8?q?=D0=B0=D1=87=D0=B8,=20=D0=BF=D1=80=D0=BE=D0=BB=D0=B5=D0=B6?=
+ =?UTF-8?q?=D0=B0=D0=B2=D1=88=D0=B8=D0=B5=20=D0=B2=20=D0=BA=D0=BE=D1=80?=
+ =?UTF-8?q?=D0=B7=D0=B8=D0=BD=D0=B5=2030=20=D1=81=D1=83=D1=82=D0=BE=D0=BA?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Expired trash entries are destroyed on the owner's next trash access (ADR 0001).
+
+Flow-Task: T03
+Flow-AC: AC-03
+Flow-AC: AC-04
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ flow-docs/changes/todo-trash/tasks.json |  2 +-
+ src/todos.js                            | 13 +++++
+ test/todos.test.js                      | 76 +++++++++++++++++++++++++
+ 3 files changed, 90 insertions(+), 1 deletion(-)
+
+diff --git a/flow-docs/changes/todo-trash/tasks.json b/flow-docs/changes/todo-trash/tasks.json
+index ef0eaf1..4e5b3ce 100644
+--- a/flow-docs/changes/todo-trash/tasks.json
++++ b/flow-docs/changes/todo-trash/tasks.json
+@@ -53,7 +53,7 @@
+       "context": ["spec.md §5 AC-03", "spec.md §5 AC-04", "spec.md §6", "design.md §2 D2", "design.md §4 View trash", "design.md §4 Restore", "design.md §6 listTrash", "design.md §6 restoreTodo", "design.md §7", "adr/0001-destroy-expired-tasks-on-next-trash-access.md", "src/todos.js"],
+       "files_hint": ["src/todos.js", "test/todos.test.js"],
+       "dod": "Тесты T03 с подменой `Date.now` на AC-03 и AC-04 и все прежние тесты проходят в `npm test`.",
+-      "status": "todo"
++      "status": "done"
+     },
+     {
+       "id": "T04",
+diff --git a/src/todos.js b/src/todos.js
+index 7e82221..592f8db 100644
+--- a/src/todos.js
++++ b/src/todos.js
+@@ -16,7 +16,19 @@ export function listTodos(ownerId) {
+     .sort((a, b) => b.createdAt - a.createdAt);
+ }
+ 
++const TRASH_TTL_MS = 720 * 60 * 60 * 1000;
++
++function purgeExpired(ownerId) {
++  const now = Date.now();
++  for (const [id, t] of todos) {
++    if (t.ownerId === ownerId && t.deletedAt !== undefined && now - t.deletedAt >= TRASH_TTL_MS) {
++      todos.delete(id);
++    }
++  }
++}
++
+ export function listTrash(ownerId) {
++  purgeExpired(ownerId);
+   return [...todos.values()]
+     .filter((t) => t.ownerId === ownerId && t.deletedAt !== undefined)
+     .sort((a, b) => b.deletedAt - a.deletedAt)
+@@ -34,6 +46,7 @@ export function completeTodo(ownerId, id) {
+ }
+ 
+ export function restoreTodo(ownerId, id) {
++  purgeExpired(ownerId);
+   const todo = todos.get(id);
+   if (!todo || todo.ownerId !== ownerId || todo.deletedAt === undefined) throw new Error('not in trash');
+   delete todo.deletedAt;
+diff --git a/test/todos.test.js b/test/todos.test.js
+index 630d4d4..08877f2 100644
+--- a/test/todos.test.js
++++ b/test/todos.test.js
+@@ -96,6 +96,82 @@ test('AC-03: повторное восстановление отклоняет
+   assert.deepEqual(listTrash(owner), []);
+ });
+ 
++const TTL = 720 * 60 * 60 * 1000;
++const at = (ts) => mock.method(Date, 'now', () => ts);
++
++test('AC-04: за миллисекунду до 720 часов задача видна в корзине и восстанавливается', () => {
++  const owner = 'ac04-before';
++  const todo = createTodo(owner, 'almost');
++  at(1000);
++  deleteTodo(owner, todo.id);
++  at(1000 + TTL - 1);
++  assert.deepEqual(listTrash(owner).map((t) => t.id), [todo.id]);
++  restoreTodo(owner, todo.id);
++  assert.deepEqual(listTodos(owner).map((t) => t.id), [todo.id]);
++});
++
++test('AC-04: ровно через 720 часов задачи нет в корзине', () => {
++  const owner = 'ac04-exact';
++  const todo = createTodo(owner, 'expired');
++  at(1000);
++  deleteTodo(owner, todo.id);
++  at(1000 + TTL);
++  assert.deepEqual(listTrash(owner), []);
++});
++
++test('AC-04: восстановление просроченной задачи отклоняется и без предварительного открытия корзины', () => {
++  const owner = 'ac04-restore-direct';
++  const todo = createTodo(owner, 'late');
++  at(1000);
++  deleteTodo(owner, todo.id);
++  at(1000 + TTL);
++  assert.throws(() => restoreTodo(owner, todo.id), { message: 'not in trash' });
++  assert.deepEqual(listTodos(owner), []);
++});
++
++test('AC-04: после восстановления и повторного удаления отсчёт 30 суток начинается заново', () => {
++  const owner = 'ac04-redelete';
++  const todo = createTodo(owner, 'again');
++  at(1000);
++  deleteTodo(owner, todo.id);
++  at(2000);
++  restoreTodo(owner, todo.id);
++  at(5000);
++  deleteTodo(owner, todo.id);
++  at(1000 + TTL + 1);
++  assert.deepEqual(listTrash(owner).map((t) => t.id), [todo.id]);
++  at(5000 + TTL - 1);
++  assert.deepEqual(listTrash(owner).map((t) => t.id), [todo.id]);
++  at(5000 + TTL);
++  assert.deepEqual(listTrash(owner), []);
++});
++
++test('AC-04: уничтоженная по сроку задача не возвращается, даже если подменённое время отмотать назад', () => {
++  const owner = 'ac04-rewind';
++  const todo = createTodo(owner, 'gone');
++  at(1000);
++  deleteTodo(owner, todo.id);
++  at(1000 + TTL);
++  assert.deepEqual(listTrash(owner), []);
++  at(1000);
++  assert.deepEqual(listTrash(owner), []);
++  assert.throws(() => restoreTodo(owner, todo.id), { message: 'not in trash' });
++  assert.deepEqual(listTodos(owner), []);
++});
++
++test('AC-03: восстановление просроченной задачи даёт ту же причину not in trash, список не меняется', () => {
++  const owner = 'ac03-expired';
++  const kept = createTodo(owner, 'kept');
++  const todo = createTodo(owner, 'expired');
++  at(1000);
++  deleteTodo(owner, todo.id);
++  at(1000 + TTL + 5);
++  const before = listTodos(owner);
++  assert.throws(() => restoreTodo(owner, todo.id), { message: 'not in trash' });
++  assert.deepEqual(listTodos(owner), before);
++  assert.deepEqual(listTodos(owner).map((t) => t.id), [kept.id]);
++});
++
+ test('AC-08: восстановление чужой задачи отклоняется тем же ответом, что и несуществующей, и задача остаётся в корзине владельца', () => {
+   const alice = 'ac08-restore-alice';
+   const bob = 'ac08-restore-bob';
+-- 
+2.54.0 (Apple Git-157)
+

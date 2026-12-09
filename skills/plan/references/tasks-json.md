@@ -41,6 +41,8 @@ pointers — so a pointer that does not resolve is a broken task.
 | `files_hint` | Files or folders the task is expected to touch (including its test file). Build stays inside them. |
 | `dod` | One testable sentence. |
 | `status` | `todo` when written; build moves it to `in_progress` / `blocked` / `done`. |
+| `blocked_reason` | Optional, written by build with `blocked`: `<step> — <reason>`. |
+| `source` | Optional: `"review"` on a fix task that `/flow:ship` appended for a review finding. |
 
 ## Sizing and ordering
 

@@ -127,5 +127,6 @@ git commit -m "<command>: <slug> <doc>" -- <paths>
    ```
 ```
 
-Rules: always print it, once, as the final output, after the commits. Name real paths. If the next
+Rules: always print it, once, as the final output, after the commits. Keep the three parts in this
+order; their headings may be in the owner's language. Name real paths. If the next
 command is not built yet, still name it and say «(not built yet)». Never end on a bare «Next: X».

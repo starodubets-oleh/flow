@@ -1,0 +1,147 @@
+From 81f4110aa51cdfbfd966a01a65a35fd71a2f3c7a Mon Sep 17 00:00:00 2001
+From: flow-eval <eval@flow>
+Date: Wed, 9 Dec 2026 13:50:25 +0200
+Subject: [PATCH 4/4] =?UTF-8?q?feat(todo-trash):=20=D0=A3=D0=B4=D0=B0?=
+ =?UTF-8?q?=D0=BB=D1=8F=D1=82=D1=8C=20=D0=B7=D0=B0=D0=B4=D0=B0=D1=87=D1=83?=
+ =?UTF-8?q?=20=D0=B8=D0=B7=20=D0=BA=D0=BE=D1=80=D0=B7=D0=B8=D0=BD=D1=8B=20?=
+ =?UTF-8?q?=D0=BD=D0=B0=D0=B2=D1=81=D0=B5=D0=B3=D0=B4=D0=B0?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+purgeTodo permanently removes a trashed task; untouched tasks stay in trash.
+
+Flow-Task: T04
+Flow-AC: AC-03
+Flow-AC: AC-06
+Flow-AC: AC-07
+Flow-AC: AC-08
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ flow-docs/changes/todo-trash/tasks.json |  2 +-
+ src/todos.js                            |  7 +++
+ test/todos.test.js                      | 73 ++++++++++++++++++++++++-
+ 3 files changed, 80 insertions(+), 2 deletions(-)
+
+diff --git a/flow-docs/changes/todo-trash/tasks.json b/flow-docs/changes/todo-trash/tasks.json
+index 4e5b3ce..f5c9af7 100644
+--- a/flow-docs/changes/todo-trash/tasks.json
++++ b/flow-docs/changes/todo-trash/tasks.json
+@@ -71,7 +71,7 @@
+       "context": ["spec.md §5 AC-03", "spec.md §5 AC-06", "spec.md §5 AC-07", "spec.md §5 AC-08", "spec.md §6.1", "design.md §2 D4", "design.md §2 D5", "design.md §4 Delete forever", "design.md §6 purgeTodo", "design.md §7", "adr/0001-destroy-expired-tasks-on-next-trash-access.md", "src/todos.js"],
+       "files_hint": ["src/todos.js", "test/todos.test.js"],
+       "dod": "Тесты T04 на AC-03, AC-06, AC-07 и AC-08 и все прежние тесты проходят в `npm test`.",
+-      "status": "todo"
++      "status": "done"
+     }
+   ]
+ }
+diff --git a/src/todos.js b/src/todos.js
+index 592f8db..5cedfca 100644
+--- a/src/todos.js
++++ b/src/todos.js
+@@ -52,6 +52,13 @@ export function restoreTodo(ownerId, id) {
+   delete todo.deletedAt;
+ }
+ 
++export function purgeTodo(ownerId, id) {
++  purgeExpired(ownerId);
++  const todo = todos.get(id);
++  if (!todo || todo.ownerId !== ownerId || todo.deletedAt === undefined) throw new Error('not in trash');
++  todos.delete(id);
++}
++
+ export function deleteTodo(ownerId, id) {
+   owned(ownerId, id).deletedAt = Date.now();
+ }
+diff --git a/test/todos.test.js b/test/todos.test.js
+index 08877f2..5fb3b23 100644
+--- a/test/todos.test.js
++++ b/test/todos.test.js
+@@ -1,6 +1,6 @@
+ import { test, mock, afterEach } from 'node:test';
+ import assert from 'node:assert/strict';
+-import { createTodo, listTodos, completeTodo, deleteTodo, listTrash, restoreTodo } from '../src/todos.js';
++import { createTodo, listTodos, completeTodo, deleteTodo, listTrash, restoreTodo, purgeTodo } from '../src/todos.js';
+ 
+ // Module state is shared across tests: each test uses its own ownerId.
+ 
+@@ -189,3 +189,74 @@ test('AC-08: восстановление чужой задачи отклоня
+   assert.deepEqual(listTodos(alice).map((t) => t.id), []);
+   assert.deepEqual(listTodos(bob), []);
+ });
++
++test('AC-06: удалённой навсегда задачи нет ни в корзине, ни в списке, восстановить её нельзя', () => {
++  const owner = 'ac06-purge';
++  const kept = createTodo(owner, 'kept');
++  const todo = createTodo(owner, 'secret');
++  deleteTodo(owner, todo.id);
++  purgeTodo(owner, todo.id);
++  assert.deepEqual(listTrash(owner), []);
++  assert.deepEqual(listTodos(owner).map((t) => t.id), [kept.id]);
++  assert.throws(() => restoreTodo(owner, todo.id), { message: 'not in trash' });
++  assert.deepEqual(listTodos(owner).map((t) => t.id), [kept.id]);
++});
++
++test('AC-06: удаление навсегда задачи из списка, уже уничтоженной или просроченной отклоняется с причиной not in trash', () => {
++  const owner = 'ac06-reject';
++  const active = createTodo(owner, 'active');
++  assert.throws(() => purgeTodo(owner, active.id), { message: 'not in trash' });
++  assert.deepEqual(listTodos(owner).map((t) => t.id), [active.id]);
++
++  const gone = createTodo(owner, 'gone');
++  deleteTodo(owner, gone.id);
++  purgeTodo(owner, gone.id);
++  assert.throws(() => purgeTodo(owner, gone.id), { message: 'not in trash' });
++
++  const late = createTodo(owner, 'late');
++  at(1000);
++  deleteTodo(owner, late.id);
++  at(1000 + TTL);
++  assert.throws(() => purgeTodo(owner, late.id), { message: 'not in trash' });
++  assert.deepEqual(listTrash(owner), []);
++});
++
++test('AC-07: без вызова удаления навсегда задача остаётся в корзине с прежним моментом удаления, даже после повторных открытий корзины', () => {
++  const owner = 'ac07-keep';
++  const todo = createTodo(owner, 'stay');
++  at(1000);
++  deleteTodo(owner, todo.id);
++  at(2000);
++  listTrash(owner);
++  at(3000);
++  assert.deepEqual(listTrash(owner), [{ id: todo.id, title: 'stay', deletedAt: 1000 }]);
++  assert.deepEqual(listTodos(owner), []);
++});
++
++test('AC-03: восстановление удалённой навсегда задачи отклоняется с причиной not in trash, список не меняется', () => {
++  const owner = 'ac03-purged';
++  const kept = createTodo(owner, 'kept');
++  const todo = createTodo(owner, 'purged');
++  deleteTodo(owner, todo.id);
++  purgeTodo(owner, todo.id);
++  const before = listTodos(owner);
++  assert.throws(() => restoreTodo(owner, todo.id), { message: 'not in trash' });
++  assert.deepEqual(listTodos(owner), before);
++  assert.deepEqual(before.map((t) => t.id), [kept.id]);
++});
++
++test('AC-08: удаление навсегда чужой задачи отклоняется тем же ответом, что и несуществующей, и задача остаётся в корзине владельца', () => {
++  const alice = 'ac08-purge-alice';
++  const bob = 'ac08-purge-bob';
++  const todo = createTodo(alice, 'private');
++  deleteTodo(alice, todo.id);
++  let foreign;
++  let missing;
++  try { purgeTodo(bob, todo.id); } catch (e) { foreign = e; }
++  try { purgeTodo(bob, 999999); } catch (e) { missing = e; }
++  assert.ok(foreign, 'foreign purge must throw');
++  assert.ok(missing, 'missing purge must throw');
++  assert.equal(foreign.message, 'not in trash');
++  assert.equal(foreign.message, missing.message);
++  assert.deepEqual(listTrash(alice).map((t) => t.id), [todo.id]);
++});
+-- 
+2.54.0 (Apple Git-157)
+
