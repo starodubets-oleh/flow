@@ -35,10 +35,10 @@ pointers — so a pointer that does not resolve is a broken task.
 | `title` | Imperative, specific; becomes the commit subject in build. |
 | `layer` | `migration` · `domain` · `app` · `interface` · `ui` · `infra` · `docs`. `ui` only if design `surfaces` has a UI surface. |
 | `deps` | Ids of tasks that must be done first. The graph must be acyclic. |
-| `acs` | Spec AC ids this task makes true. Empty only for `infra` / `docs` tasks, and then `dod` says why. |
+| `acs` | Spec AC ids this task makes true. Empty only for `infra` / `docs` tasks (then `dod` says why) and for a `"source": "review"` fix of a pure quality finding (its test then has `"ac": null`). |
 | `tests` | ≥1 per AC in `acs`. `level`: `unit` · `integration` · `e2e` · `contract` · `load`. `name` states the intent, not a framework convention. |
 | `context` | Pointers build reads for the brief: `spec.md §N AC-NN`, `design.md §N <flow or operation>`, `adr/<file>`, or a repo path. Relative to the change folder unless it is a repo path. |
-| `files_hint` | Files or folders the task is expected to touch (including its test file). Build stays inside them. |
+| `files_hint` | Files or folders the task is expected to touch (including its test file). Build stays inside them, so include the **wiring** too: a task that adds a page, route, handler, command or job also names the file that registers or serves it (the router, the server entry point, the command index). |
 | `dod` | One testable sentence. |
 | `status` | `todo` when written; build moves it to `in_progress` / `blocked` / `done`. |
 | `blocked_reason` | Optional, written by build with `blocked`: `<step> — <reason>`. |

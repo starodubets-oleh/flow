@@ -1,6 +1,6 @@
 {
   "name": "flow",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Personal spec-driven development flow for Claude Code: five commands (spec → design → plan → build → ship) that carry a feature from idea to PR through artifacts on disk, with clean-context subagents for critique.",
   "author": {
     "name": "Oleh"

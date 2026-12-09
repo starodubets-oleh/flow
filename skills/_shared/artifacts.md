@@ -35,7 +35,9 @@ merged truth yet; carry on.
 `<slug>` is a kebab-case name for the change, chosen once and reused by every command. `/flow:spec`
 proposes it from the idea when none is given. A later command run without a slug offers the
 changes in flight (folders in `changes/`, archive excluded) as options in its opening question —
-the most recently updated one recommended; none in flight → point to `/flow:spec`. Reworking
+the most recently updated one recommended; none in flight → point to `/flow:spec`. A slug that
+matches no folder in `changes/` (a typo, an archived change) is treated the same way: say it was not
+found and offer the changes in flight — never silently substitute the closest name. Reworking
 an area later is a **new** change (`changes/<new-slug>/`) that starts from the area's current truth.
 
 **Project pointer.** Ordinary sessions (not flow commands) must also know that `areas/` is the

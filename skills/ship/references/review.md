@@ -33,14 +33,19 @@ Write the round into `ship.md` §1 first, then resolve. Style per
     `/flow:spec <slug>` → «Rework sections». Never ship with the AC still in the spec.
   - **Not an issue** — the reviewer is wrong; one-line reason into `ship.md`.
 - **Stage 2.** At easy / medium all stage-2 findings go into **one** batch question with a default per
-  line (fix / follow-up / not an issue); at hard, one each. **Follow-up** = listed in the PR body,
-  not fixed now.
+  line; at hard, one each. **Follow-up** = listed in the PR body, not fixed now. The default is
+  **follow-up**; it is **fix** only when the finding is a security hole, loses or corrupts data, or
+  crashes the running system — say which in the line. Every stage-2 fix adds a build round, so keep
+  them for what must not ship.
 
 **Fix task.** Appended to `tasks.json` with the next id (`T0N`), `"source": "review"`,
 `"status": "todo"`, `deps` = the task that owns the code, `acs` = the AC (or `[]` for a pure quality
-fix, with `layer` as the code's), one test that reproduces the finding, `context` = the finding line
+fix, with `layer` as the code's — and that test then has `"ac": null`; never borrow an unrelated AC
+to satisfy the checker), one test that reproduces the finding, `context` = the finding line
 in `ship.md` + the AC, `files_hint` from the cited files + their test file. Add its row to
-`tasks.md` §3 and §4. Run the plan checker
+`tasks.md` §3 and §4. **Edit, do not rewrite:** insert the new task objects before the closing `]` of
+`tasks` with the Edit tool, matching the file's existing formatting, so the diff shows only the new
+tasks (never load-and-dump the JSON). Run the plan checker
 (`node ../plan/scripts/check-tasks.mjs flow-docs/changes/<slug>`).
 
 **Any fix task added** → set `ship.md` `reviewed_to` = HEAD, commit `ship.md`, `tasks.json`,

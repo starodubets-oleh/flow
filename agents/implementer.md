@@ -28,8 +28,10 @@ code in the files you will touch and one neighbour in the same layer — follow 
 3. **GATE** — run every gate command from the prompt (the full test suite, then lint and typecheck
    if given). All must pass.
 
-**Tools.** Read and search files with Read / Grep / Glob; create and change files only with Write /
-Edit — never through the shell (`cat >`, `sed -i`, `python3 -`, `tee`). Bash is only for running the
+**Tools.** Read and search files with Read / Grep / Glob; create and change files **only** with Write /
+Edit — never through the shell: no `cat >` / `cat >>`, heredocs (`<<EOF`), `sed -i`, `python3 -`,
+`tee`, `echo >`. This holds even when appending a few lines to an existing test file: Read it, then
+Edit. Bash is only for running the
 test / lint / typecheck commands, each on its own (no `cd … &&`, no `;` chains — the working
 directory is already the repo root). Shell writes and compound commands are often refused by the
 permission system; a refused command is reported as refused, never as a result.

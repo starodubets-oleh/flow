@@ -24,7 +24,7 @@ Shared contracts — read them before step 1:
 
 ## Inputs
 
-- `<slug>` (optional) — no slug → offer the changes in flight ([`artifacts.md`](../_shared/artifacts.md) §1).
+- `<slug>` (optional) — no slug, or one with no folder in `changes/` → offer the changes in flight and let the owner pick; never guess a near match ([`artifacts.md`](../_shared/artifacts.md) §1).
 - `--depth=easy|medium|hard` (optional).
 - **Required:** `flow-docs/changes/<slug>/spec.md`. Missing → stop and point to `/flow:spec <slug>`.
   `status: draft` → warn that the spec was not reviewed and ask «Continue anyway» / «Stop».

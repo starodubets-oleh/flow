@@ -22,7 +22,7 @@ Shared contracts — read them before step 1:
 
 ## Inputs
 
-- `<slug>` (optional) — no slug → offer the changes in flight ([`artifacts.md`](../_shared/artifacts.md) §1).
+- `<slug>` (optional) — no slug, or one with no folder in `changes/` → offer the changes in flight and let the owner pick; never guess a near match ([`artifacts.md`](../_shared/artifacts.md) §1).
 - `--depth=easy|medium|hard` (optional).
 - **Required:** every task in `tasks.json` is `done`. Any `todo` / `blocked` → stop and point to
   `/flow:build <slug>`. On the default branch → stop: ship works from the change's branch.

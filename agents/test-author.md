@@ -34,8 +34,10 @@ the task (id, title, acs, tests, context pointers, files_hint, dod) and the test
 
 ## Run and classify
 
-**Tools.** Read and search files with Read / Grep / Glob; create and change files only with Write /
-Edit — never through the shell (`cat >`, `sed -i`, `python3 -`, `tee`). Bash is only for running the
+**Tools.** Read and search files with Read / Grep / Glob; create and change files **only** with Write /
+Edit — never through the shell: no `cat >` / `cat >>`, heredocs (`<<EOF`), `sed -i`, `python3 -`,
+`tee`, `echo >`. This holds even when appending a few lines to an existing test file: Read it, then
+Edit. Bash is only for running the
 test / lint / typecheck commands, each on its own (no `cd … &&`, no `;` chains — the working
 directory is already the repo root). Shell writes and compound commands are often refused by the
 permission system; a refused command is reported as refused, never as a result.

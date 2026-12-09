@@ -31,7 +31,8 @@ check('required fields', tasks.flatMap((t) => [
   ...['deps', 'acs', 'tests', 'context', 'files_hint'].filter((k) => !Array.isArray(t[k])).map((k) => `${t.id}: ${k} not an array`),
   ...(t.context?.length ? [] : [`${t.id}: context empty`]),
   ...(t.dod ? [] : [`${t.id}: dod`]),
-  ...(t.acs?.length || ['infra', 'docs'].includes(t.layer) ? [] : [`${t.id}: acs empty`]),
+  // A review fix for a pure quality finding (from /flow:ship) may have no AC.
+  ...(t.acs?.length || ['infra', 'docs'].includes(t.layer) || t.source === 'review' ? [] : [`${t.id}: acs empty`]),
 ]));
 
 // Waves (Kahn); leftovers mean a cycle or a dangling dep.
@@ -56,7 +57,8 @@ const tested = new Set(tasks.flatMap((t) => (t.tests ?? []).map((x) => x.ac)));
 check('every AC has a test', [
   ...specAcs.filter((a) => !tested.has(a)).map((a) => `${a} has no test`),
   ...tasks.flatMap((t) => (t.tests ?? []).flatMap((x) => [
-    ...((t.acs ?? []).includes(x.ac) ? [] : [`${t.id}: test for ${x.ac} not in its acs`]),
+    ...((t.acs ?? []).includes(x.ac) || (t.source === 'review' && !t.acs?.length && x.ac == null)
+      ? [] : [`${t.id}: test for ${x.ac} not in its acs`]),
     ...(LEVELS.includes(x.level) ? [] : [`${t.id}: level ${x.level}`]),
     ...(x.name ? [] : [`${t.id}: test without name`]),
   ])),

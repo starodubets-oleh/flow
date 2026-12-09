@@ -22,7 +22,7 @@ Shared contracts — read them before step 1:
 
 ## Inputs
 
-- `<slug>` (optional) — no slug → offer the changes in flight ([`artifacts.md`](../_shared/artifacts.md) §1).
+- `<slug>` (optional) — no slug, or one with no folder in `changes/` → offer the changes in flight and let the owner pick; never guess a near match ([`artifacts.md`](../_shared/artifacts.md) §1).
 - **Required:** `flow-docs/changes/<slug>/tasks.json` (+ `tasks.md`, `spec.md`, `design.md`).
   Missing → stop and point to `/flow:plan <slug>`.
 - Re-check the plan first: `node <plan skill base>/scripts/check-tasks.mjs flow-docs/changes/<slug>`
